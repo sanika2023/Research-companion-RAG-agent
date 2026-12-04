@@ -9,6 +9,8 @@ project.
 papers loaded; to upload your own papers, [run it locally with Docker](#run-with-docker-full-stack).
 The first question after a quiet period can take up to a minute while the backend wakes up.
 
+![Research Companion: the SPUQ paper on the left; on the right, a multi-step question split into sub-questions and answered with numbered citations](docs/images/app-screenshot.png)
+
 **Features**
 - **Hybrid search:** keyword (Postgres full-text) and vector search, fused with Reciprocal Rank
   Fusion, always scoped to the paper you're reading.
