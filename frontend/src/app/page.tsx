@@ -9,21 +9,27 @@ import { UploadForm } from "@/components/papers/UploadForm";
 import { getFeatures, listDocuments } from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import { DEMO_PAPERS } from "@/lib/demo-papers";
+import { retry } from "@/lib/retry";
 import type { DocumentSummary, Features } from "@/types/api";
+
+// The hosted backend scales to zero; a cold start (~20 s) can drop the first requests.
+const WAKE_UP_DELAYS_MS = [3_000, 5_000, 10_000, 15_000];
 
 export default function HomePage() {
   const router = useRouter();
   const [papers, setPapers] = useState<DocumentSummary[] | null>(null);
   const [error, setError] = useState(false);
+  const [wakingUp, setWakingUp] = useState(false);
   const [features, setFeatures] = useState<Features | null>(null);
 
   useEffect(() => {
-    listDocuments()
+    retry(listDocuments, { delaysMs: WAKE_UP_DELAYS_MS, onRetry: () => setWakingUp(true) })
       .then(setPapers)
-      .catch(() => setError(true));
+      .catch(() => setError(true))
+      .finally(() => setWakingUp(false));
     // Unknown until the server answers; uploads stay hidden so the demo never flashes them.
     // On failure, the papers request above already reports the unreachable backend.
-    getFeatures()
+    retry(getFeatures, { delaysMs: WAKE_UP_DELAYS_MS })
       .then(setFeatures)
       .catch(() => undefined);
   }, []);
@@ -49,7 +55,12 @@ export default function HomePage() {
 
       {error ? (
         <p role="alert" className="text-sm text-danger">
-          Can&apos;t reach the backend at {API_URL}. Is it running?
+          Can&apos;t reach the server at {API_URL}. Please try again in a minute. If you run
+          Research Companion locally, check that the backend is running.
+        </p>
+      ) : wakingUp ? (
+        <p className="text-sm text-faint">
+          Waking up the server, this can take up to a minute…
         </p>
       ) : papers === null ? (
         <p className="text-sm text-faint">Loading papers…</p>
