@@ -284,7 +284,7 @@ No manual migration needed: the backend migrates on startup.
    ```
 4. Build and deploy from the repo root (uploads on for now, to load the papers):
    ```bash
-   gcloud run deploy research-companion-api --source backend --region us-east1 --allow-unauthenticated --memory 1Gi --cpu 1 --min-instances 0 --max-instances 1 --set-secrets "DATABASE_URL=database-url:latest,LLM_API_KEY=gemini-api-key:latest" --set-env-vars "LLM_ANSWER_MODEL=gemini-3.5-flash-lite,LLM_LIGHT_MODEL=gemini-3.5-flash-lite,EMBEDDING_MODEL=BAAI/bge-small-en-v1.5,ALLOW_UPLOADS=true"
+   gcloud run deploy research-companion-api --source backend --region us-east1 --allow-unauthenticated --memory 1Gi --cpu 1 --min-instances 0 --max-instances 1 --cpu-boost --set-secrets "DATABASE_URL=database-url:latest,LLM_API_KEY=gemini-api-key:latest" --set-env-vars "LLM_ANSWER_MODEL=gemini-3.5-flash-lite,LLM_LIGHT_MODEL=gemini-3.5-flash-lite,EMBEDDING_MODEL=BAAI/bge-small-en-v1.5,ALLOW_UPLOADS=true"
    ```
    It prints the service URL (`https://research-companion-api-....run.app`). Check
    `<URL>/health`.
