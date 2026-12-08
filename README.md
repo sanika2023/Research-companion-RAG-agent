@@ -317,7 +317,7 @@ docker compose down -v           # stop and DELETE the database (all papers)
 Press `Ctrl+C` to stop a locally running `uvicorn`.
 
 ## Troubleshooting
-- **The app says it can't reach the backend:** check http://localhost:8000/health. If the
+- **The app says it can't reach the server:** check http://localhost:8000/health. If the
   backend runs but the browser console shows a CORS error, add the page's origin to
   `CORS_ORIGINS` in `.env` and restart the backend.
 - **The PDF pane says it couldn't load the PDF** although questions work: the database has no

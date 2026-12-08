@@ -710,6 +710,11 @@ redistributable papers belong on the public demo:
 - Deploy-step fixes found on Windows: PowerShell splits unquoted comma lists (the `--set-secrets`
   value had to be quoted), new Google Cloud projects give the default service account no roles
   (Cloud Build needed `roles/run.builder`), and the CORS origin must not end in `/`.
+- After deployment, a reviewer opening the site after it had been idle saw "can't reach the
+  backend" while it worked for me (my instance was warm). Cloud Run logs showed requests
+  "aborted after waiting too long for an available instance" during cold starts. Fixed with
+  `--cpu-boost` (cold `/documents`: 200 in ~21 s) plus a frontend retry with a "Waking up the
+  server…" message; tests use fake timers so they don't actually wait.
 
 **Limitations to discuss**
 - Cold starts after idle; free-tier limits change often (checked 2026-11-26).

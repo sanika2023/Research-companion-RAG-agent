@@ -54,6 +54,13 @@ Free tiers as checked on 2026-11-26 (they change often; re-check before relying 
 ## Consequences
 - The first request after the backend has been idle waits for a cold start (migrations check,
   then the embedding model loads on the first search).
+- **Cold starts dropped visitors' requests.** With max instances 1, Cloud Run aborted requests
+  that queued too long for the starting instance ("no available instance"), so a visitor saw
+  "can't reach the backend". Logs showed ~17 s from instance start to Uvicorn listening (mostly
+  Python imports), plus waking Neon on the first query. Fixes: `--cpu-boost` (a cold
+  `/documents` then returned 200 in ~21 s) and a frontend retry (3, 5, 10, 15 s waits) that shows
+  "Waking up the server…" instead of an error. Not done: `min-instances 1` (always billed) and
+  skipping migrations at startup (would save only a few seconds).
 - Cloud Run limits request bodies to 32 MB, below `MAX_UPLOAD_MB` (50); irrelevant while the
   demo has uploads off.
 - Visitors still use the Gemini quota by asking questions; when it runs out, answers fail until
